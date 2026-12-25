@@ -675,7 +675,21 @@
       blessing: './assets/theme_blessing.jpg',
       hope: './assets/theme_hope.jpg',
       vine: './assets/theme_vine.jpg',
-      lighthouse: './assets/theme_lighthouse.jpg'
+      lighthouse: './assets/theme_lighthouse.jpg',
+      meadow: './assets/theme_meadow.jpg',
+      mountain: './assets/theme_mountain.jpg',
+      lantern: './assets/theme_lantern.jpg',
+      dove: './assets/theme_dove.jpg',
+      wheat: './assets/theme_wheat.jpg',
+      bridge: './assets/theme_bridge.jpg',
+      boat: './assets/theme_boat.jpg',
+      rainbow: './assets/theme_rainbow.jpg',
+      starry_tent: './assets/theme_starry_tent.jpg',
+      garden: './assets/theme_garden.jpg',
+      waterfall: './assets/theme_waterfall.jpg',
+      window: './assets/theme_window.jpg',
+      blossom: './assets/theme_blossom.jpg',
+      deer: './assets/theme_deer.jpg'
     };
 
     const VERSES = window.KKUMBAON_VERSES || [];
@@ -705,14 +719,24 @@
     // 3D Starry Night Sky is primary background (no 404 asset fetch)
 
     /* ============================================================
-       3. 4대 테마 고품격 일러스트 자동 렌더러 (외부 이미지 없을 때 기본 성화 일러스트)
+       3. 20종 명화 일러스트 온디맨드 로더 (초고속 로딩 + 캐싱)
        ============================================================ */
     const loadedArtImages = {};
-    Object.entries(THEME_ART_FILES).forEach(([key, src]) => {
+
+    function loadThemeImage(artKey, onReady) {
+      const src = THEME_ART_FILES[artKey];
+      if (!src) return;
+      if (loadedArtImages[artKey]) {
+        if (onReady) onReady(loadedArtImages[artKey]);
+        return;
+      }
       const img = new Image();
-      img.onload = () => { loadedArtImages[key] = img; };
+      img.onload = () => {
+        loadedArtImages[artKey] = img;
+        if (onReady) onReady(img);
+      };
       img.src = src;
-    });
+    }
 
     function drawPainterlyThemeArt(ctx, w, h, artKey) {
       ctx.save();
@@ -932,12 +956,13 @@
       const imgEl = document.getElementById('cardArtImg');
       drawPainterlyThemeArt(canvas.getContext('2d'), canvas.width, canvas.height, artKey);
 
-      if (loadedArtImages[artKey]) {
-        imgEl.src = THEME_ART_FILES[artKey];
-        imgEl.classList.add('loaded');
-      } else {
-        imgEl.classList.remove('loaded');
-      }
+      imgEl.classList.remove('loaded');
+      loadThemeImage(artKey, () => {
+        if (currentVerse && currentVerse.artKey === artKey) {
+          imgEl.src = THEME_ART_FILES[artKey];
+          imgEl.classList.add('loaded');
+        }
+      });
     }
 
     /* ============================================================
